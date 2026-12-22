@@ -2,8 +2,9 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useState } from "react";
-import { BarChart3, Building2, CalendarDays, ClipboardList, History, LogOut, Maximize, Menu, MessageSquare, Monitor, MonitorCheck, Plus, Settings, Tv, X } from "lucide-react";
+import { BarChart3, Building2, CalendarDays, ClipboardList, History, LogOut, Maximize, Menu, MessageSquare, Monitor, MonitorCheck, Settings, Tv, X } from "lucide-react";
 import { api, Avatar, useLive } from "./ui";
+import { LogoMark, APP_NAME } from "@/components/logo";
 import { fmtTime, TZ } from "@/lib/time";
 
 export type Service = {
@@ -86,10 +87,10 @@ export function StaffShell({ children }: { children: React.ReactNode }) {
         {open && <button aria-label="Close menu" className="fixed inset-0 z-30 bg-black/30 lg:hidden" onClick={() => setOpen(false)} />}
         <aside className={`fixed inset-y-0 left-0 z-40 flex w-[244px] shrink-0 flex-col border-r border-line bg-white transition-transform lg:static lg:translate-x-0 ${open ? "translate-x-0" : "-translate-x-full"}`}>
           <div className="flex h-[78px] shrink-0 items-center gap-3 border-b border-line px-5">
-            <span className="flex size-[35px] items-center justify-center rounded-[10px] bg-brand text-white"><Plus size={20} strokeWidth={3} /></span>
+            <LogoMark />
             <div>
-              <div className="text-base leading-5 font-bold text-brand">MediQueue</div>
-              <div className="text-[11px] text-muted">Hospital System</div>
+              <div className="text-base leading-5 font-bold text-brand">{APP_NAME}</div>
+              <div className="text-[11px] text-muted">Clinic System</div>
             </div>
             <button className="ml-auto lg:hidden" onClick={() => setOpen(false)} aria-label="Close menu"><X size={18} /></button>
           </div>

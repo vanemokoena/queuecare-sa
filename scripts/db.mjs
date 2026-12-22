@@ -29,10 +29,10 @@ async function seed() {
   const day = new Date(Date.now() + 2 * 3600_000).toISOString().slice(0, 10);
 
   await db.query("begin");
-  const org = await ins("insert into organisations (name) values ($1)", ["MediQueue Health Group"]);
+  const org = await ins("insert into organisations (name) values ($1)", ["QueueCare SA Demo Practice"]);
   const clinic = await ins(
     "insert into clinics (org_id, name, slug, address, phone, open_days) values ($1,$2,$3,$4,$5,'{1,2,3,4,5,6}')",
-    [org, "WellCare Clinic", "wellcare", "12 Vilakazi Street, Soweto", "+27110000000"]);
+    [org, "QueueCare SA Clinic", "queuecare", "12 Vilakazi Street, Soweto", "+27110000000"]);
   const clinic2 = await ins("insert into clinics (org_id, name, slug, address, phone, created_at) values ($1,$2,$3,$4,$5, now() + interval '1 second')",
     [org, "Smile Dental Centre", "smile-dental", "48 Church Street, Pretoria", "+27120000000"]);
 

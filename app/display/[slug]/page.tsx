@@ -1,7 +1,8 @@
 "use client";
 import { use, useEffect, useRef, useState } from "react";
-import { ArrowRight, Megaphone, Plus, Volume2, VolumeX } from "lucide-react";
+import { ArrowRight, Megaphone, Volume2, VolumeX } from "lucide-react";
 import { useLive } from "@/components/ui";
+import { LogoMark, APP_NAME } from "@/components/logo";
 import { fmtTime, TZ } from "@/lib/time";
 
 type Row = { code: string; room: string; service: string; status: string; eta: number; recall: number };
@@ -54,7 +55,7 @@ export default function Display({ params }: { params: Promise<{ slug: string }> 
     <div className="flex h-dvh flex-col overflow-hidden bg-[#eef4fb] text-[#0b4f9e]" style={{ fontSize: "min(1.35vw, 2.4vh)" }}>
       <header className="flex h-[14%] shrink-0 items-center justify-between bg-[#0b57b0] px-[3.5%] text-white">
         <div className="flex items-center gap-[.8em]">
-          <Plus style={{ width: "2.6em", height: "2.6em" }} strokeWidth={4} />
+          <LogoMark size="3em" inverted />
           <div className="max-w-[18em] text-[1.35em] leading-tight font-bold uppercase">{data?.name ?? "Clinic"}</div>
         </div>
         <div className="flex items-center gap-[1.5em]">
@@ -89,7 +90,7 @@ export default function Display({ params }: { params: Promise<{ slug: string }> 
       <footer className="flex h-[9%] shrink-0 items-center gap-[1em] bg-[#0b57b0] px-[3.5%] text-white">
         <Megaphone style={{ width: "1.5em", height: "1.5em" }} />
         <p className="min-w-0 flex-1 truncate">{data?.announcement ?? ""}</p>
-        <p className="max-sm:hidden">{error && data ? "Reconnecting…" : pages > 1 ? `Page ${(page % pages) + 1} of ${pages}` : "We appreciate your trust in us."}</p>
+        <p className="max-sm:hidden">{error && data ? "Reconnecting…" : pages > 1 ? `Page ${(page % pages) + 1} of ${pages}` : `Powered by ${APP_NAME}`}</p>
       </footer>
     </div>
   );

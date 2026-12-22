@@ -35,9 +35,24 @@ export function handle(fn: (req: Request, params: Record<string, string>) => Pro
       if (e?.code === "23505") return NextResponse.json({ error: "That already exists" }, { status: 409 });
       if (e?.code === "22P02") return NextResponse.json({ error: "Invalid id" }, { status: 400 });
       console.error(e);
+      const setup = setupProblem(e);
+      if (setup) return NextResponse.json({ error: `Server setup incomplete: ${setup}. See /api/health` }, { status: 503 });
       return NextResponse.json({ error: "Something went wrong. Please try again." }, { status: 500 });
     }
   };
+}
+
+/** Names configuration mistakes without exposing any values. */
+export function setupProblem(e: any): string | null {
+  const message = String(e?.message ?? "");
+  if (/DATABASE_URL is not set/.test(message)) return "DATABASE_URL is missing";
+  if (/AUTH_SECRET/.test(message)) return "AUTH_SECRET is missing or shorter than 32 characters";
+  if (e?.code === "42P01") return "the database tables have not been created (run queuecare_neon.sql)";
+  if (e?.code === "28P01" || e?.code === "28000") return "the database password or user in DATABASE_URL is wrong";
+  if (e?.code === "3D000") return "the database named in DATABASE_URL does not exist";
+  if (["ENOTFOUND", "ECONNREFUSED", "ETIMEDOUT", "ERR_INVALID_URL"].includes(e?.code) || /Invalid URL/.test(message))
+    return "DATABASE_URL is not a valid, reachable address";
+  return null;
 }
 
 export async function body<T>(req: Request, schema: ZodType<T>): Promise<T> {

@@ -9,13 +9,15 @@ export const GET = handle(async (req) => {
   const u = await requireStaff();
   const p = new URL(req.url).searchParams;
   const clinic = await requireClinic(u, p.get("clinic"));
-  const day = z.iso.date().catch(today()).parse(p.get("day"));
+  // No day given: every booking from today onwards.
+  const day = z.iso.date().safeParse(p.get("day")).data;
   return q(
     `select a.id, a.patient_name, a.patient_phone, a.starts_at, a.status, a.service_id, s.name as service, t.code
        from appointments a join services s on s.id = a.service_id
        left join tickets t on t.appointment_id = a.id and t.status <> 'cancelled'
-      where a.clinic_id = $1 and a.starts_at >= $2 and a.starts_at < $3 order by a.starts_at`,
-    [clinic.id, atSast(day, "00:00"), atSast(addDays(day, 1), "00:00")]
+      where a.clinic_id = $1 and a.starts_at >= $2 and ($3::timestamptz is null or a.starts_at < $3)
+      order by a.starts_at limit 300`,
+    [clinic.id, atSast(day ?? today(), "00:00"), day ? atSast(addDays(day, 1), "00:00") : null]
   );
 });
 

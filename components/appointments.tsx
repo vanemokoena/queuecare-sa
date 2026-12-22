@@ -11,7 +11,7 @@ export type Appt = {
   id: string; starts_at: string; status: string; reminder: boolean; service_id: string; clinic_id: string;
   clinic: string; address: string; service: string; room: string; color: string; track_token: string | null; code: string | null;
 };
-export type Clinic = { id: string; name: string; address: string; open_days: number[]; services: { id: string; name: string }[] };
+export type Clinic = { id: string; name: string; address: string; open_days: number[]; close_time: string; services: { id: string; name: string }[] };
 
 export const isUpcoming = (a: Appt) => (a.status === "booked" && +new Date(a.starts_at) > Date.now() - 3600_000) || (a.status === "checked_in" && today(new Date(a.starts_at)) === today());
 
@@ -53,16 +53,25 @@ export function Calendar({ value, onPick, openDays }: { value: string; onPick: (
   );
 }
 
+function firstOpenDay(c?: Clinic) {
+  const now = today();
+  if (!c) return now;
+  const stillOpen = fmtTime(new Date()) < c.close_time.slice(0, 5);
+  for (let i = stillOpen ? 0 : 1; i < 14; i++) if (c.open_days.includes(weekday(addDays(now, i)))) return addDays(now, i);
+  return now;
+}
+
 /** Clinic + service + date + time picker with confirmation. */
 export function useBooking(onBooked: () => void) {
   const { data: clinics } = useLive<Clinic[]>("/api/public/clinics");
   const [clinicId, setClinic] = useState("");
   const [serviceId, setService] = useState("");
-  const [day, setDay] = useState(today());
+  const [picked, setDay] = useState("");
   const [time, setTime] = useState("");
   const [reminder, setReminder] = useState(true);
   const clinic = clinics?.find((c) => c.id === clinicId) ?? clinics?.[0];
   const service = clinic?.services.find((s) => s.id === serviceId) ?? clinic?.services[0];
+  const day = picked || firstOpenDay(clinic);
   const { busy, run } = useAction();
   const confirm = () => run(async () => {
     await api("/api/patient/appointments", "POST", { clinicId: clinic!.id, serviceId: service!.id, day, time, reminder });
@@ -90,7 +99,7 @@ export function useBooking(onBooked: () => void) {
   );
   return {
     pickers, dialog, loaded: !!clinics,
-    calendar: <Calendar value={day} openDays={clinic?.open_days ?? []} onPick={(d) => { setDay(d); setTime(""); }} />,
+    calendar: <Calendar key={day.slice(0, 7)} value={day} openDays={clinic?.open_days ?? []} onPick={(d) => { setDay(d); setTime(""); }} />,
     slots: <SlotGrid serviceId={service?.id ?? ""} day={day} value={time} onPick={setTime} />,
   };
 }

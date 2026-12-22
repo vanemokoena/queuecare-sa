@@ -17,6 +17,8 @@ export type User = {
 
 const COOKIE = "qc_session";
 
+export const authConfigured = () => (process.env.AUTH_SECRET || "").length >= 32;
+
 function secret() {
   const s = process.env.AUTH_SECRET;
   if (!s || s.length < 32) throw new Error("AUTH_SECRET must be set (32+ characters)");

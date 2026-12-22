@@ -31,7 +31,7 @@ check("patient blocked from staff data", (await patient("/api/staff/context")).s
 check("cross-site POST blocked", (await owner("/api/staff/next", "POST", {}, { origin: "https://evil.example" })).status === 403);
 
 const ctx = (await owner("/api/staff/context")).body;
-const clinic = ctx.clinics.find((c) => c.slug === "wellcare"), dental = ctx.clinics.find((c) => c.slug === "smile-dental");
+const clinic = ctx.clinics.find((c) => c.slug === "queuecare"), dental = ctx.clinics.find((c) => c.slug === "smile-dental");
 const general = clinic.services.find((s) => s.prefix === "A");
 check("owner sees both clinics", ctx.clinics.length >= 2);
 check("staff sees only own clinic", (await staff("/api/staff/context")).body.clinics.length === 1);
@@ -59,7 +59,7 @@ check("start consultation", (await act("start")).status === 200);
 check("complete", (await act("done")).status === 200);
 check("cannot complete twice", (await act("done")).status === 409);
 
-const screen = (await anon("/api/public/display/wellcare")).body;
+const screen = (await anon("/api/public/display/queuecare")).body;
 check("public screen has rows", screen.rows.length > 0);
 check("public screen leaks no names or phones", !/Walk In|Phoebe|\+27821/.test(JSON.stringify(screen)));
 const track = (await anon(`/api/public/track/${walkins[0].body.token}`)).body;
@@ -83,6 +83,8 @@ check("capacity enforced under concurrency", race.filter((r) => r.status === 200
 const mine = await bookAs(patient, free[1].time);
 check("patient books", mine.status === 200, JSON.stringify(mine.body));
 check("no double booking for one patient", (await bookAs(patient, free[1].time)).status === 409);
+const listed = (await staff(`/api/staff/appointments?clinic=${clinic.id}`)).body;
+check("patient booking shows on the clinic side", listed.some((a) => a.id === mine.body.id));
 const appt = `/api/patient/appointments/${mine.body.id}`;
 check("another patient cannot cancel it", (await other(appt, "PATCH", { action: "cancel" })).status === 404);
 check("reschedule", (await patient(appt, "PATCH", { action: "reschedule", day, time: free[2].time })).status === 200);

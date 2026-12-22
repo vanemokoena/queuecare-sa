@@ -2,7 +2,7 @@ import { z } from "zod";
 import bcrypt from "bcryptjs";
 import { handle, body, fail, rateLimit } from "@/lib/api";
 import { one, tx, q } from "@/lib/db";
-import { startSession } from "@/lib/auth";
+import { startSession, authConfigured } from "@/lib/auth";
 import { normalisePhone } from "@/lib/phone";
 
 const base = {
@@ -17,6 +17,7 @@ const schema = z.discriminatedUnion("type", [
 ]);
 
 export const POST = handle(async (req) => {
+  if (!authConfigured()) fail(503, "Server setup incomplete: AUTH_SECRET is missing. See /api/health");
   await rateLimit(req, "register", 10, 3600);
   const d = await body(req, schema);
   if (await one(`select 1 from users where email = $1`, [d.email])) fail(409, "An account with that email already exists");

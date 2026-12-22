@@ -4,9 +4,14 @@ types.setTypeParser(1082, (v) => v); // keep DATE as 'YYYY-MM-DD'
 
 const globalForDb = globalThis as unknown as { pool?: Pool };
 
+/** Strips a pasted `psql` prefix or surrounding quotes. */
+export function databaseUrl() {
+  return (process.env.DATABASE_URL || "").trim().replace(/^psql\s+/, "").replace(/^['"]|['"]$/g, "");
+}
+
 function pool() {
   if (!globalForDb.pool) {
-    const url = process.env.DATABASE_URL;
+    const url = databaseUrl();
     if (!url) throw new Error("DATABASE_URL is not set");
     globalForDb.pool = new Pool({ connectionString: url, max: 5, idleTimeoutMillis: 10_000 });
     globalForDb.pool.on("error", (e) => console.error("db pool error", e.message));

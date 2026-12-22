@@ -2,8 +2,9 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useState } from "react";
-import { Bell, CalendarDays, ChevronDown, HeartHandshake, LayoutGrid, ListOrdered, Menu, MessageSquare, Search, Settings } from "lucide-react";
+import { Bell, CalendarDays, ChevronDown, LayoutGrid, ListOrdered, Menu, MessageSquare, Search, Settings } from "lucide-react";
 import { api, Avatar, useLive } from "./ui";
+import { LogoMark, APP_NAME } from "@/components/logo";
 
 export type Me = { id: string; name: string; email: string; phone: string; role: string; sms_opt_in: boolean };
 const Ctx = createContext<{ me: Me; reload: () => void; search: string } | null>(null);
@@ -32,8 +33,8 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
         {open && <button aria-label="Close menu" className="fixed inset-0 z-30 bg-black/30 lg:hidden" onClick={() => setOpen(false)} />}
         <aside className={`fixed inset-y-0 left-0 z-40 w-[232px] shrink-0 border-r border-line bg-white transition-transform lg:sticky lg:top-0 lg:h-dvh lg:translate-x-0 ${open ? "translate-x-0" : "-translate-x-full"}`}>
           <div className="flex h-[68px] items-center gap-3 px-5">
-            <span className="flex size-8 items-center justify-center rounded-lg bg-[#0b63ce] text-white"><HeartHandshake size={18} /></span>
-            <span className="text-base font-bold">CareLink</span>
+            <LogoMark />
+            <span className="text-base font-bold text-brand">{APP_NAME}</span>
           </div>
           <nav className="space-y-1 px-2">
             {nav.map(([href, label, Icon]) => (
