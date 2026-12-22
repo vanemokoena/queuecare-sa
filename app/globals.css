@@ -1,0 +1,35 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Lexend Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-portal: "Work Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --color-brand: #007bff;
+  --color-brand-dark: #0066d6;
+  --color-ink: #0f172a;
+  --color-muted: #64748b;
+  --color-line: #e2e8f0;
+  --color-canvas: #eef3f8;
+}
+
+body { font-family: var(--font-sans); color: var(--color-ink); background: #fff; -webkit-font-smoothing: antialiased; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: .55; }
+:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+
+@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition; }
+
+@layer components {
+  .btn-primary { @apply btn bg-brand text-white hover:bg-brand-dark; }
+  .btn-ghost { @apply btn border border-line bg-white text-ink hover:bg-slate-50; }
+  .btn-danger { @apply btn border border-red-200 bg-white text-red-700 hover:bg-red-50; }
+  .btn-sm { @apply px-3 py-1.5 text-xs; }
+  .input { @apply w-full rounded-lg border border-line bg-white px-3 py-2 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-blue-100; }
+  .label { @apply mb-1 block text-xs font-semibold text-muted; }
+  .card { @apply rounded-2xl border border-line bg-white shadow-sm; }
+}
+
+@keyframes ticker { from { transform: translateX(100%); } to { transform: translateX(-100%); } }
+.ticker { animation: ticker 28s linear infinite; white-space: nowrap; }
+@keyframes flash { 50% { background: #fef3c7; } }
+.flash { animation: flash .8s ease-in-out 6; }
+@media (prefers-reduced-motion: reduce) { .ticker, .flash { animation: none; } }
